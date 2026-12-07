@@ -112,19 +112,20 @@
             </div>
         </div>
 
-        <!-- Kartu 4: Status Smart Board -->
+        <!-- Kartu 4: Status Smart Board (REAL-TIME) -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
             <div>
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-xs font-semibold text-slate-600 leading-snug">Status Smart<br>Board (IoT)</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Terhubung
+                    <span id="dash-board-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-semibold transition-colors">
+                        <span id="dash-board-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <span id="dash-board-badge-text">Mengecek...</span>
                     </span>
                 </div>
                 <p class="mt-2 text-xs font-bold text-slate-800">RFID Smart Board Lab Bahasa 1</p>
-                <p class="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1">
-                    <span class="text-emerald-600 font-bold">((•))</span> Media Kartu Huruf Siap
+                <p id="dash-board-subtext" class="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1">
+                    <span id="dash-board-signal" class="text-slate-400 font-bold">((•))</span>
+                    <span id="dash-board-subtext-label">Memeriksa koneksi ESP32...</span>
                 </p>
             </div>
 
@@ -152,9 +153,9 @@
                 <div class="my-6 flex flex-col sm:flex-row items-center justify-center gap-7">
                     <!-- Donut Chart Dinamis -->
                     <div id="donut-chart-container" class="relative w-40 h-40 rounded-full flex items-center justify-center shrink-0"
-                         style="background: conic-gradient(#248249 0% 53%, #EAB308 53% 86%, #D9534F 86% 100%);">
+                         style="background: conic-gradient(#248249 0% 0%, #EAB308 0% 0%, #D9534F 0% 100%);">
                         <div class="w-26 h-26 bg-white rounded-full flex flex-col items-center justify-center shadow-inner">
-                            <span id="donut-total-students" class="text-2xl font-bold text-slate-900 leading-none">128</span>
+                            <span id="donut-total-students" class="text-2xl font-bold text-slate-900 leading-none">-</span>
                             <span class="text-[11px] font-medium text-slate-500 mt-1">Total Siswa</span>
                         </div>
                     </div>
@@ -167,8 +168,8 @@
                                 <span class="text-xs font-semibold text-emerald-900">Menguasai</span>
                             </div>
                             <div class="text-right">
-                                <span id="stat-menguasai-count" class="text-sm font-bold text-emerald-700">68</span>
-                                <span id="stat-menguasai-pct" class="text-[11px] text-emerald-700/80">(53%)</span>
+                                <span id="stat-menguasai-count" class="text-sm font-bold text-emerald-700">-</span>
+                                <span id="stat-menguasai-pct" class="text-[11px] text-emerald-700/80">(0%)</span>
                             </div>
                         </div>
 
@@ -178,8 +179,8 @@
                                 <span class="text-xs font-semibold text-amber-900">Cukup Menguasai</span>
                             </div>
                             <div class="text-right">
-                                <span id="stat-cukup-count" class="text-sm font-bold text-amber-700">42</span>
-                                <span id="stat-cukup-pct" class="text-[11px] text-amber-700/80">(33%)</span>
+                                <span id="stat-cukup-count" class="text-sm font-bold text-amber-700">-</span>
+                                <span id="stat-cukup-pct" class="text-[11px] text-amber-700/80">(0%)</span>
                             </div>
                         </div>
 
@@ -189,8 +190,8 @@
                                 <span class="text-xs font-semibold text-red-900">Belum Menguasai</span>
                             </div>
                             <div class="text-right">
-                                <span id="stat-belum-count" class="text-sm font-bold text-red-700">18</span>
-                                <span id="stat-belum-pct" class="text-[11px] text-red-700/80">(14%)</span>
+                                <span id="stat-belum-count" class="text-sm font-bold text-red-700">-</span>
+                                <span id="stat-belum-pct" class="text-[11px] text-red-700/80">(0%)</span>
                             </div>
                         </div>
                     </div>
@@ -217,12 +218,12 @@
                             <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-bold flex items-center gap-1.5">
                                 Aksara Swara <span class="font-normal text-slate-500 font-sundanese text-xs">ᮃ ᮄ (Vokal Mandiri)</span>
                             </span>
-                            <span class="text-sm font-bold text-indigo-700">86%</span>
+                            <span id="cat-swara-pct" class="text-sm font-bold text-indigo-700">0%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
-                            <div class="h-full bg-[#4F46E5] rounded-full" style="width: 86%"></div>
+                            <div id="cat-swara-bar" class="h-full bg-[#4F46E5] rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
-                        <p class="text-[10px] text-slate-400">Tingkat retensi paling tinggi, bentuk grafis konsisten dikenali.</p>
+                        <p class="text-[10px] text-slate-400">Tingkat retensi vokal mandiri (A, I, U, E, O, É, EU) pada Smart Board.</p>
                     </div>
 
                     <div>
@@ -230,12 +231,12 @@
                             <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-bold flex items-center gap-1.5">
                                 Aksara Ngalagena <span class="font-normal text-slate-500 font-sundanese text-xs">ᮊ ᮌ (Konsonan Dasar)</span>
                             </span>
-                            <span class="text-sm font-bold text-purple-700">74%</span>
+                            <span id="cat-ngalagena-pct" class="text-sm font-bold text-purple-700">0%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
-                            <div class="h-full bg-[#7C3AED] rounded-full" style="width: 74%"></div>
+                            <div id="cat-ngalagena-bar" class="h-full bg-[#7C3AED] rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
-                        <p class="text-[10px] text-slate-400">Tantangan utama pada distorsi fonem mirip (misal: ᮍ dan ᮔ).</p>
+                        <p class="text-[10px] text-slate-400">Akurasi penyusunan konsonan dasar (Ka, Ga, Nga, Ca, Ja, Nya, dst.).</p>
                     </div>
 
                     <div>
@@ -243,18 +244,18 @@
                             <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold flex items-center gap-1.5">
                                 Rarangkén <span class="font-normal text-slate-500 font-sundanese text-xs">᮪ (Vokalisasi & Bunyi Akhir)</span>
                             </span>
-                            <span class="text-sm font-bold text-amber-800">58%</span>
+                            <span id="cat-rarangken-pct" class="text-sm font-bold text-amber-800">0%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
-                            <div class="h-full bg-[#92400E] rounded-full" style="width: 58%"></div>
+                            <div id="cat-rarangken-bar" class="h-full bg-[#92400E] rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
-                        <p class="text-[10px] text-slate-400">Perlu perhatian khusus pada aturan posisi vokalisasi atas, bawah, dan samping.</p>
+                        <p class="text-[10px] text-slate-400">Ketepatan pengubahan vokal & konsonan mati menggunakan kartu rarangkén.</p>
                     </div>
                 </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                <span>Berdasarkan 320 log penempatan kartu pada Smart Board</span>
-                <span class="font-bold text-slate-700">Akurasi Rata-rata: 72.6%</span>
+                <span>Berdasarkan <strong id="cat-total-logs" class="text-slate-700">0</strong> log evaluasi pada Smart Board</span>
+                <span class="font-bold text-slate-700">Akurasi Rata-rata: <span id="cat-overall-acc">0%</span></span>
             </div>
         </div>
     </div>
@@ -272,65 +273,7 @@
                 <p class="text-xs text-slate-500 mb-4">Aktivitas evaluasi interaktif pada RFID Smart Board</p>
 
                 <div id="recent-sessions-list" class="divide-y divide-slate-100 space-y-3.5">
-                    <!-- Item Sesi 1 -->
-                    <div class="flex items-center justify-between pt-3.5 first:pt-0">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">AP</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Aditya Pratama <span class="font-normal text-slate-500 text-[11px] ml-1">VII-A</span></p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Hari ini, 09:40 WIB • Kata: <strong class="text-slate-700">"KAMANA"</strong> <span class="font-sundanese text-indigo-700 ml-1">ᮊᮙᮔ</span></p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Menguasai</span>
-                            <p class="text-[10px] text-slate-400 mt-1 font-mono">Skor: 95% • 42s</p>
-                        </div>
-                    </div>
-
-                    <!-- Item Sesi 2 -->
-                    <div class="flex items-center justify-between pt-3.5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">SN</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Siti Nurhaliza <span class="font-normal text-slate-500 text-[11px] ml-1">VII-A</span></p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Hari ini, 09:25 WIB • Kata: <strong class="text-slate-700">"BANDUNG"</strong> <span class="font-sundanese text-indigo-700 ml-1">ᮘᮔ᮪ᮓᮥᮍ᮪</span> <span class="text-[10px] text-amber-600 block">(Perlu Rarangkén)</span></p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">Cukup Menguasai</span>
-                            <p class="text-[10px] text-slate-400 mt-1 font-mono">Skor: 70%</p>
-                        </div>
-                    </div>
-
-                    <!-- Item Sesi 3 -->
-                    <div class="flex items-center justify-between pt-3.5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">RF</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Rizky Fauzan <span class="font-normal text-slate-500 text-[11px] ml-1">VII-B</span></p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Kemarin, 14:15 WIB • Kata: <strong class="text-slate-700">"PANGALENGAN"</strong> <span class="font-sundanese text-indigo-700 ml-1">ᮕᮍᮜᮨᮍᮔ᮪</span></p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">Belum Menguasai</span>
-                            <p class="text-[10px] text-slate-400 mt-1 font-mono">Skor: 40%</p>
-                        </div>
-                    </div>
-
-                    <!-- Item Sesi 4 -->
-                    <div class="flex items-center justify-between pt-3.5">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">DA</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Dewi Anggraeni <span class="font-normal text-slate-500 text-[11px] ml-1">VII-A</span></p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Kemarin, 13:50 WIB • Kata: <strong class="text-slate-700">"SUMEDANG"</strong> <span class="font-sundanese text-indigo-700 ml-1">ᮞᮥᮙᮨᮓᮍ᮪</span></p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Menguasai</span>
-                            <p class="text-[10px] text-slate-400 mt-1 font-mono">Skor: 90%</p>
-                        </div>
-                    </div>
+                    <p class="text-xs text-slate-400 py-6 text-center">Memuat riwayat sesi terbaru...</p>
                 </div>
             </div>
             <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
@@ -349,53 +292,7 @@
                 <p class="text-xs text-slate-500 mb-4">Prioritas pembinaan berdasarkan kategori kelemahan</p>
 
                 <div id="remedial-students-list" class="space-y-3">
-                    <!-- Item Remedial 1 -->
-                    <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">RF</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Rizky Fauzan <span class="font-normal text-slate-400 text-[10px]">Kelas VII-B</span></p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Perlu Penguatan: <span class="font-semibold text-amber-700">Rarangkén (Panyuku & Pamepet)</span></p>
-                            </div>
-                        </div>
-                        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Belum</span>
-                    </div>
-
-                    <!-- Item Remedial 2 -->
-                    <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">BS</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Budi Santoso <span class="font-normal text-slate-400 text-[10px]">Kelas VII-A</span></p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Perlu Penguatan: <span class="font-semibold text-amber-700">Rarangkén (Panyecek & Panglayar)</span></p>
-                            </div>
-                        </div>
-                        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Belum</span>
-                    </div>
-
-                    <!-- Item Remedial 3 -->
-                    <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">NP</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Nabila Putri <span class="font-normal text-slate-400 text-[10px]">Kelas VII-B</span></p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Perlu Penguatan: <span class="font-semibold text-indigo-700">Aksara Ngalagena (ᮏ, ᮌ, ᮔ)</span></p>
-                            </div>
-                        </div>
-                        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Belum</span>
-                    </div>
-
-                    <!-- Item Remedial 4 -->
-                    <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">DP</div>
-                            <div>
-                                <p class="text-xs font-bold text-slate-900">Dimas Pratama <span class="font-normal text-slate-400 text-[10px]">Kelas VII-A</span></p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Perlu Penguatan: <span class="font-semibold text-purple-700">Aksara Swara & Rarangkén</span></p>
-                            </div>
-                        </div>
-                        <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0">Belum</span>
-                    </div>
+                    <p class="text-xs text-slate-400 py-6 text-center">Memuat daftar prioritas pembinaan...</p>
                 </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
@@ -407,7 +304,6 @@
 
 @push('scripts')
 <script>
-    // Tangkap token dari URL Google SSO redirect
     const pageUrlParams = new URLSearchParams(window.location.search);
     const urlToken = pageUrlParams.get('token');
     const urlName = pageUrlParams.get('name');
@@ -428,6 +324,90 @@
     if (savedName) {
         document.getElementById('greeting-user-name').innerText = savedName;
     }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // ==================== REAL-TIME STATUS KARTU SMART BOARD (IoT) ====================
+    function setDashboardBoardCardStatus(status) {
+        const badge = document.getElementById('dash-board-badge');
+        const dot = document.getElementById('dash-board-dot');
+        const badgeText = document.getElementById('dash-board-badge-text');
+        const signal = document.getElementById('dash-board-signal');
+        const subLabel = document.getElementById('dash-board-subtext-label');
+        if (!badge || !dot || !badgeText || !signal || !subLabel) return;
+
+        if (status === 'connected') {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold transition-colors';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
+            badgeText.textContent = 'Terhubung';
+            signal.className = 'text-emerald-600 font-bold';
+            subLabel.textContent = 'Media Kartu Huruf Siap';
+        } else if (status === 'plugged_standby') {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-semibold transition-colors';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+            badgeText.textContent = 'Siaga (USB)';
+            signal.className = 'text-amber-500 font-bold';
+            subLabel.textContent = 'Perangkat tercolok, menunggu sesi kiosk';
+        } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-semibold transition-colors';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+            badgeText.textContent = 'Terputus';
+            signal.className = 'text-rose-500 font-bold';
+            subLabel.textContent = 'Kabel USB ESP32 tidak terdeteksi';
+        }
+    }
+
+    async function refreshDashboardBoardCard() {
+        if ('serial' in navigator) {
+            try {
+                const ports = await navigator.serial.getPorts();
+                if (ports.length === 0) {
+                    setDashboardBoardCardStatus('disconnected');
+                    return;
+                }
+
+                const hasOpenPortHere = ports.some(p => p.readable !== null || p.writable !== null);
+                const lastHeartbeat = Number(localStorage.getItem('sundara_rfid_heartbeat') || 0);
+                const isActiveInAnotherTab = (Date.now() - lastHeartbeat) < 3500;
+
+                if (hasOpenPortHere || isActiveInAnotherTab) {
+                    setDashboardBoardCardStatus('connected');
+                } else {
+                    setDashboardBoardCardStatus('plugged_standby');
+                }
+                return;
+            } catch (_) {}
+        }
+
+        const lastHeartbeat = Number(localStorage.getItem('sundara_rfid_heartbeat') || 0);
+        if ((Date.now() - lastHeartbeat) < 3500) {
+            setDashboardBoardCardStatus('connected');
+        } else {
+            setDashboardBoardCardStatus('disconnected');
+        }
+    }
+
+    if ('serial' in navigator) {
+        navigator.serial.addEventListener('disconnect', () => {
+            setDashboardBoardCardStatus('disconnected');
+        });
+        navigator.serial.addEventListener('connect', () => {
+            refreshDashboardBoardCard();
+        });
+    }
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'sundara_rfid_hw_state' || e.key === 'sundara_rfid_heartbeat') {
+            refreshDashboardBoardCard();
+        }
+    });
 
     async function loadDashboardSummary() {
         if (!token) {
@@ -455,7 +435,7 @@
             // 1. Total Kelas
             document.getElementById('stat-total-classes').innerText = data.classes.total;
             document.getElementById('stat-classes-badges').innerHTML = (data.classes.list || []).map(c => `
-                <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-md">Kelas ${c}</span>
+                <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 text-slate-700 rounded-md">Kelas ${escapeHtml(c)}</span>
             `).join('');
 
             // 2. Total Siswa
@@ -492,11 +472,102 @@
                     `conic-gradient(#248249 0% ${p1}%, #EAB308 ${p1}% ${p2}%, #D9534F ${p2}% 100%)`;
             }
 
+            // 5. Rata-rata Penguasaan per Kategori Aksara
+            if (data.category_mastery) {
+                const cm = data.category_mastery;
+                document.getElementById('cat-swara-pct').innerText = `${cm.swara}%`;
+                document.getElementById('cat-swara-bar').style.width = `${cm.swara}%`;
+
+                document.getElementById('cat-ngalagena-pct').innerText = `${cm.ngalagena}%`;
+                document.getElementById('cat-ngalagena-bar').style.width = `${cm.ngalagena}%`;
+
+                document.getElementById('cat-rarangken-pct').innerText = `${cm.rarangken}%`;
+                document.getElementById('cat-rarangken-bar').style.width = `${cm.rarangken}%`;
+
+                document.getElementById('cat-total-logs').innerText = cm.total_logs;
+                document.getElementById('cat-overall-acc').innerText = `${cm.overall_accuracy}%`;
+            }
+
+            // 6. Sesi Terbaru (Real-Time)
+            const sessionsContainer = document.getElementById('recent-sessions-list');
+            const recentSessions = data.recent_sessions || [];
+            if (recentSessions.length === 0) {
+                sessionsContainer.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">Belum ada sesi evaluasi yang tercatat.</p>`;
+            } else {
+                sessionsContainer.innerHTML = recentSessions.map(s => {
+                    let badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+                    if (s.status === 'Menguasai') {
+                        badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    } else if (s.status === 'Cukup Menguasai') {
+                        badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                    } else if (s.status === 'Berlangsung') {
+                        badgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+                    }
+
+                    return `
+                        <div class="flex items-center justify-between pt-3.5 first:pt-0 gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(s.initials)}</div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 truncate">
+                                        ${escapeHtml(s.name)}
+                                        <span class="font-normal text-slate-500 text-[11px] ml-1">${escapeHtml(s.class)}</span>
+                                        <span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">${escapeHtml(s.mode)}</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+                                        ${escapeHtml(s.time)} • Kata: <strong class="text-slate-700">"${escapeHtml(s.word)}"</strong>
+                                        ${s.aksara ? `<span class="font-sundanese text-indigo-700 ml-1">${escapeHtml(s.aksara)}</span>` : ''}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full border ${badgeClass} text-[10px] font-bold">${escapeHtml(s.status)}</span>
+                                <p class="text-[10px] text-slate-400 mt-1 font-mono">Skor: ${escapeHtml(s.score)}${s.duration ? ' • ' + escapeHtml(s.duration) : ''}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 7. Siswa yang Perlu Latihan (Real-Time)
+            const remedialContainer = document.getElementById('remedial-students-list');
+            const remedialStudents = data.remedial_students || [];
+            if (remedialStudents.length === 0) {
+                remedialContainer.innerHTML = `<p class="text-xs text-emerald-600 py-6 text-center font-medium">Seluruh siswa telah mencapai kategori Menguasai!</p>`;
+            } else {
+                remedialContainer.innerHTML = remedialStudents.map(st => {
+                    const isCukup = st.mastery_status === 'cukup';
+                    const badgeStyle = isCukup
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200';
+
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">${escapeHtml(st.initials)}</div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(st.name)} <span class="font-normal text-slate-400 text-[10px]">${escapeHtml(st.class)}</span></p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">Perlu Penguatan: <span class="font-semibold text-amber-700">${escapeHtml(st.focus)}</span></p>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 rounded-lg border ${badgeStyle} text-[10px] font-bold shrink-0">${escapeHtml(st.status_label)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
         } catch (e) {
             console.error('❌ Terjadi kesalahan jaringan:', e);
         }
     }
 
-    document.addEventListener('DOMContentLoaded', loadDashboardSummary);
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshDashboardBoardCard();
+        setInterval(refreshDashboardBoardCard, 1500);
+
+        loadDashboardSummary();
+        // Sinkronisasi otomatis setiap 5 detik agar hasil Smart Board langsung muncul di Dashboard
+        setInterval(loadDashboardSummary, 5000);
+    });
 </script>
 @endpush

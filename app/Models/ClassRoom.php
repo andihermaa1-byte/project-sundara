@@ -9,7 +9,11 @@ class ClassRoom extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'academic_year'];
+    protected $fillable = [
+        'user_id',
+        'name',
+        'academic_year',
+    ];
 
     public function students()
     {

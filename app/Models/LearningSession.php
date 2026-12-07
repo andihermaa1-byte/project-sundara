@@ -13,6 +13,12 @@ class LearningSession extends Model
         'session_code',
         'student_id',
         'question_id',
+        'mode',
+        'level',
+        'total_questions',
+        'current_question_index',
+        'question_ids',
+        'board_slots_state',
         'status',
         'score',
         'duration_seconds',
@@ -22,8 +28,10 @@ class LearningSession extends Model
     ];
 
     protected $casts = [
-        'started_at' => 'datetime',
-        'ended_at'   => 'datetime',
+        'question_ids'      => 'array',
+        'board_slots_state' => 'array',
+        'started_at'        => 'datetime',
+        'ended_at'          => 'datetime',
     ];
 
     public function student()

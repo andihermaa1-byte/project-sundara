@@ -16,7 +16,6 @@
         .font-sundanese {
             font-family: 'Noto Sans Sundanese', sans-serif;
         }
-        /* Scrollbar halus untuk sidebar */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -58,7 +57,7 @@
                 </button>
             </div>
 
-            <!-- Daftar 8 Menu Navigasi -->
+            <!-- Daftar Menu Navigasi -->
             <nav class="px-3.5 space-y-1 mt-1">
                 @php
                     $menus = [
@@ -165,12 +164,14 @@
                 </svg>
             </button>
 
-            <!-- Status Koneksi Hardware & Avatar -->
+            <!-- Status Koneksi Hardware Real-Time & Avatar -->
             <div class="flex items-center gap-3.5">
-                <div id="topbar-board-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-slate-600 shadow-2xs">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>RFID Board Active</span>
-                </div>
+                <button type="button" id="topbar-board-status" onclick="toggleGlobalSundaraRfid()"
+                     title="Klik untuk menghubungkan atau memutuskan perangkat ESP32 RFID"
+                     class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-slate-500 shadow-2xs transition-colors cursor-pointer">
+                    <span id="topbar-board-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="topbar-board-text">Mengecek RFID Board...</span>
+                </button>
                 <div class="w-8 h-8 rounded-full bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-600">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
@@ -188,7 +189,7 @@
     <!-- Komponen Loading Overlay SUNDARA -->
     <x-loading-overlay />
 
-    <!-- Global Auth Guard, Google SSO Token Handler & Logout Script -->
+    <!-- Global Auth Guard, Google SSO Token Handler, Serial Auto-Reconnect & Logout Script -->
     <script>
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -204,7 +205,6 @@
             }
         }
 
-        // Tangkap Token dari Redirect Google SSO
         const urlParams = new URLSearchParams(window.location.search);
         const tokenFromUrl = urlParams.get('token');
         const nameFromUrl = urlParams.get('name');
@@ -231,7 +231,225 @@
             }
         });
 
+        // ==================== GLOBAL WEB SERIAL MANAGER (PERSISTENT ANTAR HALAMAN) ====================
+        window.sundaraSerial = {
+            port: null,
+            reader: null,
+            reading: false,
+            state: 'disconnected', // 'connected' | 'plugged_standby' | 'disconnected'
+            lastUid: '',
+            lastTime: 0,
+        };
+
+        function broadcastSerialState(state) {
+            window.sundaraSerial.state = state;
+
+            const pill = document.getElementById('topbar-board-status');
+            const dot = document.getElementById('topbar-board-dot');
+            const text = document.getElementById('topbar-board-text');
+
+            if (pill && dot && text) {
+                if (state === 'connected') {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 shadow-2xs transition-colors cursor-pointer';
+                    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    text.textContent = 'RFID Board Active';
+                } else if (state === 'plugged_standby') {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-700 shadow-2xs transition-colors cursor-pointer';
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                    text.textContent = 'RFID Terpasang (Siaga)';
+                } else {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 shadow-2xs transition-colors cursor-pointer';
+                    dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                    text.textContent = 'RFID Board Terputus';
+                }
+            }
+
+            window.dispatchEvent(new CustomEvent('sundara:rfid-state', { detail: { state } }));
+        }
+
+        async function startGlobalSerialReadLoop(port) {
+            if (!port || window.sundaraSerial.reading) return;
+            window.sundaraSerial.reading = true;
+
+            const decoder = new TextDecoderStream();
+            const pipeClosed = port.readable.pipeTo(decoder.writable).catch(() => {});
+            window.sundaraSerial.reader = decoder.readable.getReader();
+
+            let buffer = '';
+            try {
+                while (window.sundaraSerial.reading) {
+                    const { value, done } = await window.sundaraSerial.reader.read();
+                    if (done) break;
+                    buffer += value;
+
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+
+                    for (const line of lines) {
+                        const cleanUid = line.trim().toUpperCase();
+                        if (!cleanUid) continue;
+                        if (!/^[0-9A-F]{8,14}$/.test(cleanUid)) continue;
+
+                        const now = Date.now();
+                        if (cleanUid === window.sundaraSerial.lastUid && (now - window.sundaraSerial.lastTime) < 1200) {
+                            continue;
+                        }
+                        window.sundaraSerial.lastUid = cleanUid;
+                        window.sundaraSerial.lastTime = now;
+
+                        window.dispatchEvent(new CustomEvent('sundara:rfid-scan', { detail: { uid: cleanUid } }));
+                    }
+                }
+            } catch (err) {
+                console.warn('Pembacaan serial berhenti:', err);
+            } finally {
+                await pipeClosed;
+                window.sundaraSerial.reading = false;
+                if (window.sundaraSerial.port) {
+                    await cleanupGlobalSerial('disconnected', false);
+                }
+            }
+        }
+
+        async function cleanupGlobalSerial(nextState = 'disconnected', clearPreference = true) {
+            if (clearPreference) {
+                localStorage.removeItem('sundara_rfid_wanted');
+            }
+            window.sundaraSerial.reading = false;
+
+            try {
+                if (window.sundaraSerial.reader) {
+                    await window.sundaraSerial.reader.cancel().catch(() => {});
+                    window.sundaraSerial.reader = null;
+                }
+            } catch (_) {}
+
+            try {
+                if (window.sundaraSerial.port) {
+                    await window.sundaraSerial.port.close().catch(() => {});
+                }
+            } catch (_) {}
+
+            window.sundaraSerial.port = null;
+            broadcastSerialState(nextState);
+        }
+
+        async function openSerialPortSilently(port) {
+            try {
+                if (!port.readable) {
+                    await port.open({ baudRate: 115200 });
+                }
+                window.sundaraSerial.port = port;
+                broadcastSerialState('connected');
+                startGlobalSerialReadLoop(port);
+                return true;
+            } catch (err) {
+                // Gagal membuka biasanya karena sedang dikunci oleh tab Smart Board Kiosk
+                return false;
+            }
+        }
+
+        async function toggleGlobalSundaraRfid() {
+            if (!('serial' in navigator)) {
+                alert('Browser tidak mendukung Web Serial. Gunakan Google Chrome atau Microsoft Edge.');
+                return;
+            }
+
+            // Jika sudah terhubung di tab ini, putuskan dengan bersih
+            if (window.sundaraSerial.port) {
+                const ports = await navigator.serial.getPorts();
+                await cleanupGlobalSerial(ports.length > 0 ? 'plugged_standby' : 'disconnected', true);
+                return;
+            }
+
+            try {
+                const port = await navigator.serial.requestPort();
+                localStorage.setItem('sundara_rfid_wanted', '1');
+                const ok = await openSerialPortSilently(port);
+                if (!ok) {
+                    alert('Gagal membuka port ESP32. Pastikan tab Smart Board tidak sedang mengunci port atau tutup Serial Monitor Arduino IDE.');
+                }
+            } catch (err) {
+                if (err.name !== 'NotFoundError') {
+                    console.error('Gagal memilih port RFID:', err);
+                }
+            }
+        }
+
+        async function syncGlobalRfidConnection() {
+            if (!('serial' in navigator)) {
+                broadcastSerialState('disconnected');
+                return;
+            }
+
+            try {
+                const ports = await navigator.serial.getPorts();
+                if (ports.length === 0) {
+                    if (window.sundaraSerial.port) {
+                        await cleanupGlobalSerial('disconnected', false);
+                    } else {
+                        broadcastSerialState('disconnected');
+                    }
+                    return;
+                }
+
+                // Jika sudah terhubung aktif di tab ini, pastikan status tetap connected
+                if (window.sundaraSerial.port && window.sundaraSerial.port.readable) {
+                    broadcastSerialState('connected');
+                    return;
+                }
+
+                // Cek apakah tab lain (misalnya Smart Board Kiosk) sedang memegang koneksi aktif
+                const lastHeartbeat = Number(localStorage.getItem('sundara_rfid_heartbeat') || 0);
+                if ((Date.now() - lastHeartbeat) < 3500) {
+                    broadcastSerialState('connected');
+                    return;
+                }
+
+                // Auto-reconnect otomatis jika user sebelumnya sudah mengaktifkan RFID
+                if (localStorage.getItem('sundara_rfid_wanted') === '1') {
+                    const reconnected = await openSerialPortSilently(ports[0]);
+                    if (reconnected) return;
+                }
+
+                broadcastSerialState('plugged_standby');
+            } catch (_) {}
+        }
+
+        if ('serial' in navigator) {
+            navigator.serial.addEventListener('disconnect', async (e) => {
+                if (window.sundaraSerial.port && e.target === window.sundaraSerial.port) {
+                    await cleanupGlobalSerial('disconnected', false);
+                } else {
+                    await syncGlobalRfidConnection();
+                }
+            });
+
+            navigator.serial.addEventListener('connect', async () => {
+                await syncGlobalRfidConnection();
+            });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'sundara_rfid_heartbeat' || e.key === 'sundara_rfid_wanted') {
+                syncGlobalRfidConnection();
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            // Lepas kunci port dengan rapi saat berpindah halaman agar halaman tujuan bisa langsung membuka port
+            if (window.sundaraSerial.reader) {
+                window.sundaraSerial.reader.cancel().catch(() => {});
+            }
+            if (window.sundaraSerial.port) {
+                window.sundaraSerial.port.close().catch(() => {});
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
+            syncGlobalRfidConnection();
+            setInterval(syncGlobalRfidConnection, 2000);
+
             const userStr = localStorage.getItem('user_data');
             if (userStr) {
                 try {
@@ -244,7 +462,6 @@
                         if (sidebarName) sidebarName.innerText = user.name;
                         if (greetingName) greetingName.innerText = user.name;
 
-                        // Inisial nama untuk avatar
                         if (sidebarAvatar) {
                             const initials = user.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
                             sidebarAvatar.innerText = initials || 'GR';
@@ -259,7 +476,6 @@
                 }
             }
 
-            // Handler Logout
             const logoutBtn = document.getElementById('btn-logout');
             if (logoutBtn) {
                 logoutBtn.addEventListener('click', function(e) {
@@ -284,4 +500,4 @@
     </script>
     @stack('scripts')
 </body>
-</html> 
+</html>

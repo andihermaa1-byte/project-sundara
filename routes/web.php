@@ -1,9 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Laravel\Socialite\Facades\Socialite;
+use App\Http\Controllers\Api\LearningSessionPageController;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,16 +22,17 @@ Route::get('/login', function () {
     return view('login');
 })->name('login');
 
-// Halaman View Registrasi Guru (Sejajar dengan login.blade.php)
+// Halaman View Registrasi Guru
 Route::get('/register', function () {
     return view('register');
 })->name('register');
+
 // Halaman View Lupa Kata Sandi
 Route::get('/forgot-password', function () {
     return view('forgot-password');
 })->name('password.request');
 
-// Halaman View Atur Ulang Kata Sandi (Link dari Email)
+// Halaman View Atur Ulang Kata Sandi
 Route::get('/reset-password/{token}', function (string $token) {
     return view('reset-password', [
         'token' => $token,
@@ -38,7 +40,7 @@ Route::get('/reset-password/{token}', function (string $token) {
     ]);
 })->name('password.reset');
 
-// Halaman View Dashboard Guru (ditambahkan Header No-Cache)
+// Halaman View Dashboard Guru
 Route::get('/dashboard', function () {
     return response()
         ->view('dashboard')
@@ -46,41 +48,48 @@ Route::get('/dashboard', function () {
         ->header('Pragma', 'no-cache')
         ->header('Expires', 'Sun, 02 Jan 1990 00:00:00 GMT');
 });
+
 Route::view('/kelas', 'kelas');
 Route::view('/siswa', 'siswa');
 Route::view('/bank-soal', 'bank-soal');
 Route::get('/rfid-cards', function () {
     return view('rfid-cards');
 });
+
+// Halaman Sesi Pembelajaran Guru & Smart Board Kiosk
+Route::get('/sesi-pembelajaran', [LearningSessionPageController::class, 'index'])
+    ->name('sesi-pembelajaran.index');
+Route::get('/smart-board', [LearningSessionPageController::class, 'kiosk'])
+    ->name('smart-board.index');
+
+// Halaman Hasil Pembelajaran, Prediksi AI (Random Forest) & Laporan Analisis
+Route::view('/hasil-pembelajaran', 'hasil-pembelajaran.index')->name('hasil-pembelajaran.index');
+Route::view('/prediksi', 'prediksi.index')->name('prediksi.index');
+Route::view('/laporan', 'laporan-analisis.index')->name('laporan.index');
+Route::view('/laporan-analisis', 'laporan-analisis.index')->name('laporan-analisis.index');
+
 // --------------------------------------------------------------------------
 // SSO Google Routes (Laravel Socialite)
 // --------------------------------------------------------------------------
-
-// 1. Redirect Guru ke Halaman Otentikasi Google
 Route::get('/auth/google/redirect', function () {
     return Socialite::driver('google')->redirect();
 });
 
-// 2. Callback Menerima Data Respon dari Google
 Route::get('/api/auth/google/callback', function () {
     try {
         $googleUser = Socialite::driver('google')->user();
 
-        // Cari user berdasarkan email Google, atau buat akun baru jika belum ada
         $user = User::updateOrCreate([
             'email' => $googleUser->getEmail(),
         ], [
-            'name' => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Guru Sundara',
+            'name'     => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Guru Sundara',
             'password' => bcrypt(Str::random(16)),
         ]);
 
-        // Terbitkan Token Sanctum SSO
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        // Redirect ke Dashboard dengan membawa token & nama user
-        return redirect("/dashboard?token=" . $token . "&name=" . urlencode($user->name));
+        return redirect('/dashboard?token=' . $token . '&name=' . urlencode($user->name));
     } catch (\Exception $e) {
-        // Tampilkan pesan error detail jika terjadi masalah saat pemrosesan user/database
         dd('SSO Callback Error: ' . $e->getMessage());
     }
 });
